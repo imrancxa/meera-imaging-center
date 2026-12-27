@@ -1,26 +1,39 @@
-
+ 
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Meera Imaging Center</title>
+
 <style>
 *{box-sizing:border-box}
 body{font-family:Arial;background:#f1f5f9;margin:0;color:#1e293b}
-header{background:#087e8b;color:white;padding:22px;text-align:center}
-main{padding:20px;max-width:950px;margin:auto}
+header{background:#087e8b;color:white;padding:20px;text-align:center}
+main{padding:20px;max-width:1000px;margin:auto}
 .card{background:white;padding:22px;border-radius:12px;text-align:center;box-shadow:0 2px 8px #ddd}
 .login{max-width:380px;margin:40px auto}
-input{width:100%;padding:13px;margin:9px 0;border:1px solid #ccc;border-radius:7px}
-button{background:#087e8b;color:white;border:0;padding:12px 20px;border-radius:7px;cursor:pointer}
+input,select,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:7px}
+button{background:#087e8b;color:white;border:0;padding:11px 17px;border-radius:7px;cursor:pointer;margin:4px}
+button:hover{opacity:.85}
 .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.dashboard-card{cursor:pointer}
+.dashboard-card:hover{transform:translateY(-3px)}
 .count{font-size:28px;font-weight:bold;color:#087e8b}
-#dashboard{display:none}
+#dashboard,#patientsPage{display:none}
 #message{color:#b91c1c;text-align:center}
+#patientForm{background:white;padding:20px;border-radius:12px;margin:15px 0}
+table{width:100%;border-collapse:collapse;background:white;margin-top:15px}
+th,td{padding:10px;border:1px solid #ddd;text-align:left}
+th{background:#e2f3f4}
+.table-wrap{overflow-x:auto}
+.hidden{display:none}
+.danger{background:#c62828}
+.secondary{background:#64748b}
 @media(min-width:650px){.cards{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -29,6 +42,8 @@ button{background:#087e8b;color:white;border:0;padding:12px 20px;border-radius:7
 </header>
 
 <main>
+
+<!-- LOGIN -->
 <div id="loginBox" class="card login">
 <h2>Admin Login</h2>
 <input type="email" id="email" placeholder="Admin Email">
@@ -37,41 +52,134 @@ button{background:#087e8b;color:white;border:0;padding:12px 20px;border-radius:7
 <p id="message"></p>
 </div>
 
+<!-- DASHBOARD -->
 <div id="dashboard">
 <h2>Admin Dashboard</h2>
 <p id="welcome"></p>
 <button id="logoutBtn">Logout</button>
-<br><br>
+
 <div class="cards">
-<div class="card">👨‍👩‍👧<h3>Patients</h3><div class="count" id="patients">-</div></div>
-<div class="card">👨‍⚕️<h3>Doctors</h3><div class="count" id="doctors">-</div></div>
-<div class="card">🩻<h3>X-Ray Tests</h3><div class="count" id="xray_tests">-</div></div>
-<div class="card">📄<h3>Reports</h3><div class="count" id="reports">-</div></div>
-<div class="card">💳<h3>Bills</h3><div class="count" id="bills">-</div></div>
-<div class="card">🔐<h3>Users</h3><div class="count" id="users">-</div></div>
+<div class="card dashboard-card" id="patientsCard">
+👨‍👩‍👧<h3>Patients</h3>
+<div class="count" id="patients">0</div>
+<p>Click to Manage</p>
+</div>
+
+<div class="card dashboard-card" data-module="Doctors">
+👨‍⚕️<h3>Doctors</h3>
+<div class="count" id="doctors">0</div>
+</div>
+
+<div class="card dashboard-card" data-module="X-Ray Tests">
+🩻<h3>X-Ray Tests</h3>
+<div class="count" id="xray_tests">0</div>
+</div>
+
+<div class="card dashboard-card" data-module="Reports">
+📄<h3>Reports</h3>
+<div class="count" id="reports">0</div>
+</div>
+
+<div class="card dashboard-card" data-module="Bills">
+💳<h3>Bills</h3>
+<div class="count" id="bills">0</div>
+</div>
+
+<div class="card dashboard-card" data-module="Users">
+🔐<h3>Users</h3>
+<div class="count" id="users">0</div>
+</div>
 </div>
 <p id="status"></p>
 </div>
+
+<!-- PATIENT MANAGEMENT -->
+<div id="patientsPage">
+
+<button class="secondary" id="backBtn">← Back to Dashboard</button>
+
+<h2>Patient Management</h2>
+
+<div id="patientForm">
+<h3 id="formTitle">Add New Patient</h3>
+
+<input id="patientName" placeholder="Patient Full Name" required>
+<input id="patientAge" type="number" min="0" max="120" placeholder="Age" required>
+
+<select id="patientGender">
+<option value="">Select Gender</option>
+<option>Male</option>
+<option>Female</option>
+<option>Other</option>
+</select>
+
+<input id="patientMobile" type="tel" placeholder="Mobile Number">
+<input id="doctorName" placeholder="Referring Doctor Name">
+<textarea id="patientAddress" placeholder="Patient Address"></textarea>
+
+<button id="savePatientBtn">Save Patient</button>
+<button class="secondary hidden" id="cancelEditBtn">Cancel Edit</button>
+<p id="patientMessage"></p>
+</div>
+
+<h3>Patient Records</h3>
+<input id="searchPatient" placeholder="Search by Patient Name, ID or Mobile">
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Patient ID</th>
+<th>Name</th>
+<th>Age</th>
+<th>Gender</th>
+<th>Mobile</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="patientList">
+<tr><td colspan="6">Loading...</td></tr>
+</tbody>
+</table>
+</div>
+
+</div>
+
 </main>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+
 import {
-  getAuth, signInWithEmailAndPassword,
-  onAuthStateChanged, signOut
-} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+getAuth,
+signInWithEmailAndPassword,
+onAuthStateChanged,
+signOut
+} from
+"https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+
 import {
-  getFirestore, collection, getDocs
-} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+getFirestore,
+collection,
+getDocs,
+addDoc,
+updateDoc,
+deleteDoc,
+doc,
+serverTimestamp
+} from
+"https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAA_JbrEl4dCMtBvHnkxgh-gRUmIBizycQ",
-  authDomain: "meera-imaging--center.firebaseapp.com",
-  projectId: "meera-imaging--center",
-  storageBucket: "meera-imaging--center.firebasestorage.app",
-  messagingSenderId: "576243765604",
-  appId: "1:576243765604:web:0759abcf9fb63375276a71",
-  measurementId: "G-JLYF53YF0Y"
+apiKey: "AIzaSyAA_JbrEl4dCMtBvHnkxgh-gRUmIBizycQ",
+authDomain: "meera-imaging--center.firebaseapp.com",
+projectId: "meera-imaging--center",
+storageBucket: "meera-imaging--center.firebasestorage.app",
+messagingSenderId: "576243765604",
+appId: "1:576243765604:web:0759abcf9fb63375276a71",
+measurementId: "G-JLYF53YF0Y"
 };
 
 const app = initializeApp(firebaseConfig);
@@ -79,75 +187,338 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 const adminEmail = "meeraimagingc@gmail.com";
-const loginBox = document.getElementById("loginBox");
-const dashboard = document.getElementById("dashboard");
-const message = document.getElementById("message");
 
-document.getElementById("loginBtn").addEventListener("click", async () => {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+const $ = id => document.getElementById(id);
 
-  message.textContent = "";
+let patientsData = [];
+let editingId = null;
 
-  if (!email || !password) {
-    message.textContent = "Email aur password enter karein.";
-    return;
-  }
+$("loginBtn").addEventListener("click", async () => {
 
-  try {
-    await signInWithEmailAndPassword(auth, email, password);
-  } catch (error) {
-    message.textContent = "Login failed: " + error.message;
-  }
-});
+const email = $("email").value.trim();
+const password = $("password").value;
 
-onAuthStateChanged(auth, async (user) => {
-  if (user && user.email === adminEmail) {
-    loginBox.style.display = "none";
-    dashboard.style.display = "block";
-    document.getElementById("welcome").textContent =
-      "Welcome, " + user.email;
-    await loadCounts();
-  } else {
-    dashboard.style.display = "none";
-    loginBox.style.display = "block";
+$("message").textContent = "";
 
-    if (user) {
-      await signOut(auth);
-      message.textContent = "Access denied. Admin only.";
-    }
-  }
-});
-
-async function loadCounts() {
-  const collections = [
-    "patients", "doctors", "xray_tests",
-    "reports", "bills", "users"
-  ];
-
-  document.getElementById("status").textContent =
-    "Loading database...";
-
-  for (const name of collections) {
-    try {
-      const snapshot = await getDocs(collection(db, name));
-      document.getElementById(name).textContent =
-        snapshot.size;
-    } catch (error) {
-      document.getElementById(name).textContent = "Error";
-      console.error(name, error);
-    }
-  }
-
-  document.getElementById("status").textContent =
-    "Dashboard data loaded.";
+if(!email || !password){
+$("message").textContent = "Enter email and password.";
+return;
 }
 
-document.getElementById("logoutBtn").addEventListener("click", async () => {
-  await signOut(auth);
-});
-</script>
+try{
+await signInWithEmailAndPassword(auth,email,password);
+}catch(error){
+$("message").textContent = error.message;
+}
 
+});
+
+onAuthStateChanged(auth, async user => {
+
+if(user && user.email === adminEmail){
+
+$("loginBox").style.display = "none";
+$("dashboard").style.display = "block";
+$("patientsPage").style.display = "none";
+$("welcome").textContent = "Welcome, " + user.email;
+
+await loadCounts();
+
+}else{
+
+$("dashboard").style.display = "none";
+$("patientsPage").style.display = "none";
+$("loginBox").style.display = "block";
+
+if(user){
+await signOut(auth);
+$("message").textContent = "Admin access only.";
+}
+
+}
+
+});
+
+$("logoutBtn").addEventListener("click", async () => {
+await signOut(auth);
+});
+
+async function loadCounts(){
+
+const names = [
+"patients","doctors","xray_tests",
+"reports","bills","users"
+];
+
+$("status").textContent = "Loading database...";
+
+for(const name of names){
+
+try{
+const snapshot = await getDocs(collection(db,name));
+$(name).textContent = snapshot.size;
+}catch(error){
+$(name).textContent = "Error";
+console.error(error);
+}
+
+}
+
+$("status").textContent = "Dashboard loaded.";
+
+}
+
+// Open Patients
+$("patientsCard").addEventListener("click", async () => {
+
+$("dashboard").style.display = "none";
+$("patientsPage").style.display = "block";
+
+await loadPatients();
+
+});
+
+// Other cards are not built yet
+document.querySelectorAll("[data-module]").forEach(card => {
+card.addEventListener("click", () => {
+alert(card.dataset.module + " module will be added in the next step.");
+});
+});
+
+// Back
+$("backBtn").addEventListener("click", async () => {
+$("patientsPage").style.display = "none";
+$("dashboard").style.display = "block";
+await loadCounts();
+});
+
+// Save Patient
+$("savePatientBtn").addEventListener("click", async () => {
+
+const name = $("patientName").value.trim();
+const age = $("patientAge").value;
+const gender = $("patientGender").value;
+
+if(!name || !age || !gender){
+$("patientMessage").textContent =
+"Please enter Patient Name, Age and Gender.";
+return;
+}
+
+const patient = {
+patientName: name,
+age: Number(age),
+gender: gender,
+mobile: $("patientMobile").value.trim(),
+doctorName: $("doctorName").value.trim(),
+address: $("patientAddress").value.trim(),
+updatedAt: serverTimestamp()
+};
+
+$("savePatientBtn").disabled = true;
+$("patientMessage").textContent = "Saving...";
+
+try{
+
+if(editingId){
+
+await updateDoc(doc(db,"patients",editingId),patient);
+
+$("patientMessage").textContent = "Patient updated successfully!";
+
+}else{
+
+patient.patientId =
+"MIC-P-" + Date.now();
+
+patient.createdAt = serverTimestamp();
+
+await addDoc(collection(db,"patients"),patient);
+
+$("patientMessage").textContent = "Patient saved successfully!";
+
+}
+
+resetForm();
+await loadPatients();
+await loadCounts();
+
+}catch(error){
+
+$("patientMessage").textContent = "Error: " + error.message;
+console.error(error);
+
+}finally{
+
+$("savePatientBtn").disabled = false;
+
+}
+
+});
+
+// Load Patients
+async function loadPatients(){
+
+$("patientList").innerHTML =
+'<tr><td colspan="6">Loading...</td></tr>';
+
+try{
+
+const snapshot = await getDocs(collection(db,"patients"));
+
+patientsData = snapshot.docs.map(item => ({
+id:item.id,
+...item.data()
+}));
+
+renderPatients(patientsData);
+
+}catch(error){
+
+$("patientList").innerHTML =
+'<tr><td colspan="6">Could not load patients.</td></tr>';
+
+console.error(error);
+
+}
+
+}
+
+// Render patient table safely
+function renderPatients(data){
+
+const tbody = $("patientList");
+tbody.replaceChildren();
+
+if(data.length === 0){
+
+const tr = document.createElement("tr");
+const td = document.createElement("td");
+td.colSpan = 6;
+td.textContent = "No patient records found.";
+tr.appendChild(td);
+tbody.appendChild(tr);
+return;
+
+}
+
+data.forEach(patient => {
+
+const tr = document.createElement("tr");
+
+[
+patient.patientId || "-",
+patient.patientName || "-",
+patient.age ?? "-",
+patient.gender || "-",
+patient.mobile || "-"
+].forEach(value => {
+
+const td = document.createElement("td");
+td.textContent = value;
+tr.appendChild(td);
+
+});
+
+const actionCell = document.createElement("td");
+
+const editButton = document.createElement("button");
+editButton.textContent = "Edit";
+editButton.addEventListener("click", () => editPatient(patient));
+
+const deleteButton = document.createElement("button");
+deleteButton.textContent = "Delete";
+deleteButton.className = "danger";
+deleteButton.addEventListener("click", () => removePatient(patient));
+
+actionCell.append(editButton,deleteButton);
+tr.appendChild(actionCell);
+tbody.appendChild(tr);
+
+});
+
+}
+
+// Search
+$("searchPatient").addEventListener("input", () => {
+
+const term = $("searchPatient").value.toLowerCase();
+
+const filtered = patientsData.filter(p =>
+
+String(p.patientName || "").toLowerCase().includes(term) ||
+String(p.patientId || "").toLowerCase().includes(term) ||
+String(p.mobile || "").toLowerCase().includes(term)
+
+);
+
+renderPatients(filtered);
+
+});
+
+// Edit
+function editPatient(patient){
+
+editingId = patient.id;
+
+$("patientName").value = patient.patientName || "";
+$("patientAge").value = patient.age ?? "";
+$("patientGender").value = patient.gender || "";
+$("patientMobile").value = patient.mobile || "";
+$("doctorName").value = patient.doctorName || "";
+$("patientAddress").value = patient.address || "";
+
+$("formTitle").textContent = "Edit Patient";
+$("savePatientBtn").textContent = "Update Patient";
+$("cancelEditBtn").classList.remove("hidden");
+
+window.scrollTo({top:0,behavior:"smooth"});
+
+}
+
+// Delete
+async function removePatient(patient){
+
+if(!confirm("Delete patient " + (patient.patientName || "") + "?")){
+return;
+}
+
+try{
+
+await deleteDoc(doc(db,"patients",patient.id));
+
+$("patientMessage").textContent = "Patient deleted.";
+await loadPatients();
+await loadCounts();
+
+}catch(error){
+
+alert("Delete failed: " + error.message);
+
+}
+
+}
+
+// Reset Form
+function resetForm(){
+
+editingId = null;
+
+$("patientName").value = "";
+$("patientAge").value = "";
+$("patientGender").value = "";
+$("patientMobile").value = "";
+$("doctorName").value = "";
+$("patientAddress").value = "";
+
+$("formTitle").textContent = "Add New Patient";
+$("savePatientBtn").textContent = "Save Patient";
+$("cancelEditBtn").classList.add("hidden");
+
+}
+
+$("cancelEditBtn").addEventListener("click",resetForm);
+
+</script>
 </body>
 </html>
-

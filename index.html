@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,29 +6,148 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Meera Imaging Center</title>
 <style>
+*{box-sizing:border-box}
 body{font-family:Arial;background:#f1f5f9;margin:0;color:#1e293b}
-header{background:#087e8b;color:white;padding:25px;text-align:center}
-main{padding:20px;max-width:900px;margin:auto}
+header{background:#087e8b;color:white;padding:22px;text-align:center}
+main{padding:20px;max-width:950px;margin:auto}
+.card{background:white;padding:22px;border-radius:12px;text-align:center;box-shadow:0 2px 8px #ddd}
+.login{max-width:380px;margin:40px auto}
+input{width:100%;padding:13px;margin:9px 0;border:1px solid #ccc;border-radius:7px}
+button{background:#087e8b;color:white;border:0;padding:12px 20px;border-radius:7px;cursor:pointer}
 .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
-.card{background:white;padding:25px;border-radius:12px;text-align:center;box-shadow:0 2px 8px #ddd}
-h2{color:#087e8b}
+.count{font-size:28px;font-weight:bold;color:#087e8b}
+#dashboard{display:none}
+#message{color:#b91c1c;text-align:center}
+@media(min-width:650px){.cards{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
+
 <header>
 <h1>MEERA IMAGING CENTER</h1>
 <p>Digital Diagnostic & Imaging Management System</p>
 </header>
+
 <main>
+<div id="loginBox" class="card login">
+<h2>Admin Login</h2>
+<input type="email" id="email" placeholder="Admin Email">
+<input type="password" id="password" placeholder="Password">
+<button id="loginBtn">Login</button>
+<p id="message"></p>
+</div>
+
+<div id="dashboard">
 <h2>Admin Dashboard</h2>
+<p id="welcome"></p>
+<button id="logoutBtn">Logout</button>
+<br><br>
 <div class="cards">
-<div class="card">👨‍👩‍👧<h3>Patients</h3></div>
-<div class="card">👨‍⚕️<h3>Doctors</h3></div>
-<div class="card">🩻<h3>X-Ray Tests</h3></div>
-<div class="card">📄<h3>Reports</h3></div>
-<div class="card">💳<h3>Bills</h3></div>
-<div class="card">🔐<h3>Users</h3></div>
+<div class="card">👨‍👩‍👧<h3>Patients</h3><div class="count" id="patients">-</div></div>
+<div class="card">👨‍⚕️<h3>Doctors</h3><div class="count" id="doctors">-</div></div>
+<div class="card">🩻<h3>X-Ray Tests</h3><div class="count" id="xray_tests">-</div></div>
+<div class="card">📄<h3>Reports</h3><div class="count" id="reports">-</div></div>
+<div class="card">💳<h3>Bills</h3><div class="count" id="bills">-</div></div>
+<div class="card">🔐<h3>Users</h3><div class="count" id="users">-</div></div>
+</div>
+<p id="status"></p>
 </div>
 </main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import {
+  getAuth, signInWithEmailAndPassword,
+  onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import {
+  getFirestore, collection, getDocs
+} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAA_JbrEl4dCMtBvHnkxgh-gRUmIBizycQ",
+  authDomain: "meera-imaging--center.firebaseapp.com",
+  projectId: "meera-imaging--center",
+  storageBucket: "meera-imaging--center.firebasestorage.app",
+  messagingSenderId: "576243765604",
+  appId: "1:576243765604:web:0759abcf9fb63375276a71",
+  measurementId: "G-JLYF53YF0Y"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const adminEmail = "meeraimagingc@gmail.com";
+const loginBox = document.getElementById("loginBox");
+const dashboard = document.getElementById("dashboard");
+const message = document.getElementById("message");
+
+document.getElementById("loginBtn").addEventListener("click", async () => {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  message.textContent = "";
+
+  if (!email || !password) {
+    message.textContent = "Email aur password enter karein.";
+    return;
+  }
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+  } catch (error) {
+    message.textContent = "Login failed: " + error.message;
+  }
+});
+
+onAuthStateChanged(auth, async (user) => {
+  if (user && user.email === adminEmail) {
+    loginBox.style.display = "none";
+    dashboard.style.display = "block";
+    document.getElementById("welcome").textContent =
+      "Welcome, " + user.email;
+    await loadCounts();
+  } else {
+    dashboard.style.display = "none";
+    loginBox.style.display = "block";
+
+    if (user) {
+      await signOut(auth);
+      message.textContent = "Access denied. Admin only.";
+    }
+  }
+});
+
+async function loadCounts() {
+  const collections = [
+    "patients", "doctors", "xray_tests",
+    "reports", "bills", "users"
+  ];
+
+  document.getElementById("status").textContent =
+    "Loading database...";
+
+  for (const name of collections) {
+    try {
+      const snapshot = await getDocs(collection(db, name));
+      document.getElementById(name).textContent =
+        snapshot.size;
+    } catch (error) {
+      document.getElementById(name).textContent = "Error";
+      console.error(name, error);
+    }
+  }
+
+  document.getElementById("status").textContent =
+    "Dashboard data loaded.";
+}
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  await signOut(auth);
+});
+</script>
+
 </body>
 </html>
+
